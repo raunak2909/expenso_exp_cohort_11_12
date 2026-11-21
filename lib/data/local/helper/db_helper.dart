@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+class DbHelper {
+
+  DbHelper._();
+
+  static DbHelper getInstance() => DbHelper._();
+
+  Database? mDB;
+
+  static const String dbName = "expenseDB.db";
+
+  static const String table_expense = "expense";
+  static const String table_user = "user";
+
+
+  static const String col_expense_id = "e_id";
+  static const String col_expense_title = "e_title";
+  static const String col_expense_desc = "e_desc";
+  static const String col_expense_created_at = "e_created_at";
+  static const String col_expense_amount = "e_amount";
+  static const String col_expense_cat_id = "e_cat_id";
+  static const String col_expense_type = "e_type"; /// 1->credit, 0->debit
+
+  static const String col_user_id = "u_id";
+  static const String col_user_name = "u_name";
+  static const String col_user_email = "u_email";
+  static const String col_user_mobile_no = "u_mob_no";
+  static const String col_user_password = "u_pass";
+  static const String col_user_created_at = "u_created_at";
+  static const String col_user_bal = "u_bal";
+
+
+  Future<Database> initDB() async {
+    mDB ??= await openDb();
+    return mDB!;
+  }
+  Future<Database> openDb() async {
+    Directory appDir = await getApplicationDocumentsDirectory();
+    String dbPath = join(appDir.path, dbName);
+    return await openDatabase(dbPath, version: 1, onCreate: (db ,version) async {
+      /// create table for expense and user
+      await db.execute(""" 
+      create table $table_user 
+      ( $col_user_id integer primary key autoincrement,
+        $col_user_name text not null,
+        $col_user_email text not null,
+        $col_user_mobile_no text not null,
+        $col_user_password text not null,
+        $col_user_created_at text not null,
+        $col_user_bal text not null )
+      """);
+
+      await db.execute(""" 
+      create table $table_expense 
+      ( $col_expense_id integer primary key autoincrement,
+        $col_user_id integer,
+        $col_expense_title text not null,
+        $col_expense_desc text not null,
+        $col_expense_amount real not null,
+        $col_expense_created_at text not null,
+        $col_expense_cat_id integer not null,
+        $col_expense_type integer not null
+        )
+      """);
+    });
+  }
+
+  ///events
+  ///createUser
+  ///authenticateUser
+  ///checkIfEmailAlreadyExists
+  ///add expense
+  ///fetch expense
+}
