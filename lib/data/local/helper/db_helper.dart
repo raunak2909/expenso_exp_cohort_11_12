@@ -1,11 +1,11 @@
 import 'dart:io';
 
+import 'package:expenso_exp_cohort_11_12/data/local/models/user_model.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 class DbHelper {
-
   DbHelper._();
 
   static DbHelper getInstance() => DbHelper._();
@@ -17,14 +17,15 @@ class DbHelper {
   static const String table_expense = "expense";
   static const String table_user = "user";
 
-
   static const String col_expense_id = "e_id";
   static const String col_expense_title = "e_title";
   static const String col_expense_desc = "e_desc";
   static const String col_expense_created_at = "e_created_at";
   static const String col_expense_amount = "e_amount";
   static const String col_expense_cat_id = "e_cat_id";
-  static const String col_expense_type = "e_type"; /// 1->credit, 0->debit
+  static const String col_expense_type = "e_type";
+
+  /// 1->credit, 0->debit
 
   static const String col_user_id = "u_id";
   static const String col_user_name = "u_name";
@@ -34,17 +35,20 @@ class DbHelper {
   static const String col_user_created_at = "u_created_at";
   static const String col_user_bal = "u_bal";
 
-
   Future<Database> initDB() async {
     mDB ??= await openDb();
     return mDB!;
   }
+
   Future<Database> openDb() async {
     Directory appDir = await getApplicationDocumentsDirectory();
     String dbPath = join(appDir.path, dbName);
-    return await openDatabase(dbPath, version: 1, onCreate: (db ,version) async {
-      /// create table for expense and user
-      await db.execute(""" 
+    return await openDatabase(
+      dbPath,
+      version: 1,
+      onCreate: (db, version) async {
+        /// create table for expense and user
+        await db.execute(""" 
       create table $table_user 
       ( $col_user_id integer primary key autoincrement,
         $col_user_name text not null,
@@ -55,7 +59,7 @@ class DbHelper {
         $col_user_bal text not null )
       """);
 
-      await db.execute(""" 
+        await db.execute(""" 
       create table $table_expense 
       ( $col_expense_id integer primary key autoincrement,
         $col_user_id integer,
@@ -67,13 +71,53 @@ class DbHelper {
         $col_expense_type integer not null
         )
       """);
-    });
+      },
+    );
   }
 
   ///events
   ///createUser
-  ///authenticateUser
-  ///checkIfEmailAlreadyExists
+  ///1-> user created, 2-> email already exists, 3-> some error occurred
+  Future<int> createUser({required UserModel newUser}) async {
+    var db = await initDB();
+
+    if (await checkIfEmailAlreadyExists(email: newUser.email)) {
+      return 2;
+    } else {
+      int rowsEffected = await db.insert(table_user, newUser.toMap());
+      if (rowsEffected > 0) {
+        return 1;
+      } else {
+        return 3;
+      }
+    }
+  }
+
+  /// check for invalid username or incorrect password
+  /// if true -> authentication successful, if false-> Invalid credentials
+  Future<bool> authenticateUser({required String email, required String pass}) async {
+    var db = await initDB();
+    List<Map<String, dynamic>> data = await db.query(
+      table_user,
+      where: "$col_user_email = ? and $col_user_password = ?",
+      whereArgs: [email, pass],
+    );
+
+    return data.isNotEmpty;
+  }
+
+  Future<bool> checkIfEmailAlreadyExists({required String email}) async {
+    var db = await initDB();
+
+    List<Map<String, dynamic>> data = await db.query(
+      table_user,
+      where: "$col_user_email = ?",
+      whereArgs: [email],
+    );
+
+    return data.isNotEmpty;
+  }
+
   ///add expense
   ///fetch expense
 }

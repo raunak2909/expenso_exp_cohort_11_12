@@ -118,7 +118,7 @@ class SignUpPage extends StatelessWidget {
                         }
                       },
                       controller: passController,
-                      obscureText: !isPassVisible,
+                      obscureText: !isPassVisible, ///nvfknvf
                       decoration: InputDecoration(
                           prefixIcon: Icon(Icons.password),
                           suffixIcon: InkWell(
