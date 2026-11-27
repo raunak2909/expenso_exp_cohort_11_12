@@ -1,8 +1,17 @@
+import 'package:expenso_exp_cohort_11_12/data/local/helper/db_helper.dart';
+import 'package:expenso_exp_cohort_11_12/domain/constants/app_routes.dart';
+import 'package:expenso_exp_cohort_11_12/ui/user_onboard/bloc/user_bloc.dart';
 import 'package:expenso_exp_cohort_11_12/ui/user_onboard/sign_up_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    BlocProvider(
+      create: (context) => UserBloc(dbHelper: DbHelper.getInstance()),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -13,11 +22,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(
-       colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: SignUpPage(),
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      initialRoute: AppRoutes.route_splash,
+      routes: AppRoutes.routes,
     );
   }
 }
-
