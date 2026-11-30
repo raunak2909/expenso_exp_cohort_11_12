@@ -1,3 +1,4 @@
+import 'package:expenso_exp_cohort_11_12/ui/add_expense/add_expense_page.dart';
 import 'package:expenso_exp_cohort_11_12/ui/dashboard/dashboard_page.dart';
 import 'package:expenso_exp_cohort_11_12/ui/splash/splash_page.dart';
 import 'package:expenso_exp_cohort_11_12/ui/user_onboard/login_page.dart';
@@ -18,6 +19,7 @@ class AppRoutes {
     route_login : (context) => LoginPage(),
     route_sign_up : (context) => SignUpPage(),
     route_dashboard : (context) => DashboardPage(),
+    route_add_expense : (context) => AddExpensePage(),
   };
 
 }

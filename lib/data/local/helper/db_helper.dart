@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:expenso_exp_cohort_11_12/data/local/helper/pref_helper.dart';
 import 'package:expenso_exp_cohort_11_12/data/local/models/user_model.dart';
+import 'package:expenso_exp_cohort_11_12/domain/constants/app_constants.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 class DbHelper {
@@ -25,7 +28,7 @@ class DbHelper {
   static const String col_expense_cat_id = "e_cat_id";
   static const String col_expense_type = "e_type";
 
-  /// 1->credit, 0->debit
+  /// 1-> credit, 0-> debit
 
   static const String col_user_id = "u_id";
   static const String col_user_name = "u_name";
@@ -86,6 +89,18 @@ class DbHelper {
     } else {
       int rowsEffected = await db.insert(table_user, newUser.toMap());
       if (rowsEffected > 0) {
+
+        List<Map<String, dynamic>> data = await db.query(
+          table_user,
+          where: "$col_user_email = ? and $col_user_password = ?",
+          whereArgs: [newUser.email, newUser.pass],
+        );
+        /*SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setInt(AppConstants.pref_user_id_key, data[0][col_user_id]);
+        */
+        PrefHelper.storeUserId(data[0][col_user_id]);
+        print("uid : ${data[0][col_user_id]}");
+
         return 1;
       } else {
         return 3;
@@ -102,6 +117,10 @@ class DbHelper {
       where: "$col_user_email = ? and $col_user_password = ?",
       whereArgs: [email, pass],
     );
+
+    if(data.isNotEmpty){
+      /// shared prefs
+    }
 
     return data.isNotEmpty;
   }

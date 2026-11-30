@@ -1,11 +1,14 @@
 import 'package:expenso_exp_cohort_11_12/data/local/helper/db_helper.dart';
+import 'package:expenso_exp_cohort_11_12/data/local/helper/pref_helper.dart';
 import 'package:expenso_exp_cohort_11_12/domain/constants/app_routes.dart';
 import 'package:expenso_exp_cohort_11_12/ui/user_onboard/bloc/user_bloc.dart';
 import 'package:expenso_exp_cohort_11_12/ui/user_onboard/sign_up_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PrefHelper.initPrefs();
   runApp(
     BlocProvider(
       create: (context) => UserBloc(dbHelper: DbHelper.getInstance()),
@@ -20,6 +23,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
