@@ -1,7 +1,10 @@
 import 'package:expenso_exp_cohort_11_12/domain/constants/app_routes.dart';
+import 'package:expenso_exp_cohort_11_12/ui/dashboard/bloc/exp_bloc.dart';
+import 'package:expenso_exp_cohort_11_12/ui/dashboard/bloc/exp_event.dart';
 import 'package:expenso_exp_cohort_11_12/ui/dashboard/nav_pages/home_nav_page.dart';
 import 'package:expenso_exp_cohort_11_12/ui/dashboard/nav_pages/stats_nav_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DashboardPage extends StatefulWidget {
   @override
@@ -18,6 +21,12 @@ class _DashboardPageState extends State<DashboardPage> {
     HomeNavPage(),
     StatsNavPage(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ExpenseBloc>().add(FetchInitialExpenseEvent());
+  }
 
   @override
   Widget build(BuildContext context) {

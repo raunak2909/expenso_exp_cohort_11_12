@@ -1,6 +1,7 @@
 import 'package:expenso_exp_cohort_11_12/data/local/helper/db_helper.dart';
 import 'package:expenso_exp_cohort_11_12/data/local/helper/pref_helper.dart';
 import 'package:expenso_exp_cohort_11_12/domain/constants/app_routes.dart';
+import 'package:expenso_exp_cohort_11_12/ui/dashboard/bloc/exp_bloc.dart';
 import 'package:expenso_exp_cohort_11_12/ui/user_onboard/bloc/user_bloc.dart';
 import 'package:expenso_exp_cohort_11_12/ui/user_onboard/sign_up_page.dart';
 import 'package:flutter/material.dart';
@@ -10,10 +11,16 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await PrefHelper.initPrefs();
   runApp(
-    BlocProvider(
-      create: (context) => UserBloc(dbHelper: DbHelper.getInstance()),
-      child: const MyApp(),
-    ),
+    MultiBlocProvider(providers: [
+      BlocProvider(
+        create: (context) => UserBloc(dbHelper: DbHelper.getInstance()),
+      ),
+      BlocProvider(
+        create: (context) => ExpenseBloc(
+          dbHelper: DbHelper.getInstance()
+        )
+      )
+    ], child: MyApp())
   );
 }
 

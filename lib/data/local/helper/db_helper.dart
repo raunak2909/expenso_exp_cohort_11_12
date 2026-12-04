@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../models/expense_model.dart';
+
 class DbHelper {
   DbHelper._();
 
@@ -89,7 +91,6 @@ class DbHelper {
     } else {
       int rowsEffected = await db.insert(table_user, newUser.toMap());
       if (rowsEffected > 0) {
-
         List<Map<String, dynamic>> data = await db.query(
           table_user,
           where: "$col_user_email = ? and $col_user_password = ?",
@@ -110,7 +111,10 @@ class DbHelper {
 
   /// check for invalid username or incorrect password
   /// if true -> authentication successful, if false-> Invalid credentials
-  Future<bool> authenticateUser({required String email, required String pass}) async {
+  Future<bool> authenticateUser({
+    required String email,
+    required String pass,
+  }) async {
     var db = await initDB();
     List<Map<String, dynamic>> data = await db.query(
       table_user,
@@ -118,7 +122,7 @@ class DbHelper {
       whereArgs: [email, pass],
     );
 
-    if(data.isNotEmpty){
+    if (data.isNotEmpty) {
       /// shared prefs
     }
 
@@ -138,5 +142,36 @@ class DbHelper {
   }
 
   ///add expense
+  Future<bool> addExpense({required ExpenseModel newExp}) async {
+    var db = await initDB();
+
+    int uid = PrefHelper.fetchUserId();
+    newExp.userId = uid;
+
+    int rowsEffected = await db.insert(table_expense, newExp.toMap());
+    return rowsEffected > 0;
+  }
+
   ///fetch expense
+  Future<List<ExpenseModel>> fetchAllExpense() async {
+    int uid = PrefHelper.fetchUserId();
+    var db = await initDB();
+    List<Map<String, dynamic>> data = await db.query(
+      table_expense,
+      where: "$col_user_id = ?",
+      whereArgs: ["$uid"],
+    );
+
+    List<ExpenseModel> mExp = [];
+
+    /*for(int i = 0; i<=data.length-1; i++){
+      mExp.add(ExpenseModel.fromMap(data[i]));
+    }*/
+
+    for(Map<String, dynamic> eachExp in data){
+      mExp.add(ExpenseModel.fromMap(eachExp));
+    }
+
+    return mExp;
+  }
 }
