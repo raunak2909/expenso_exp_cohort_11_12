@@ -7,4 +7,8 @@ class AddExpenseEvent extends ExpenseEvent{
   AddExpenseEvent({required this.mExp});
 }
 
-class FetchInitialExpenseEvent extends ExpenseEvent{}
+/// 0->Date wise, 1->Month wise, 2->Year wise, 3->Cat wise
+class FetchInitialExpenseEvent extends ExpenseEvent{
+  int filterFlag;
+  FetchInitialExpenseEvent({this.filterFlag=1});
+}
